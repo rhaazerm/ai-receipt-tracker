@@ -1,43 +1,43 @@
 @extends('layouts.app')
 
-@section('title', 'Scan Receipt with AI')
+@section('title', 'Scan Receipt')
 
 @section('content')
-    <div x-data="receiptUploader()" class="max-w-5xl mx-auto space-y-8 relative">
-        {{-- Full-Screen Scanning Overlay --}}
-        <div x-show="submitting" x-cloak class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-200">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 flex items-center justify-center mb-4">
-                    <svg class="w-8 h-8 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    <div x-data="receiptUploader()" class="max-w-4xl mx-auto space-y-8 relative">
+        {{-- Minimal Processing Overlay --}}
+        <div x-show="submitting" x-cloak class="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl p-6 max-w-xs w-full text-center border border-slate-200 shadow-lg">
+                <div class="w-8 h-8 mx-auto flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5 text-slate-900 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
                 </div>
-                <h3 class="text-lg font-bold text-slate-900">Analyzing Receipt with AI...</h3>
-                <p class="mt-2 text-sm text-slate-600">
-                    Extracting merchant details, transaction date, taxes, category, and itemized line items via Gemini Vision.
+                <h3 class="text-sm font-semibold text-slate-900">Extracting receipt data</h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    Parsing merchant, tax breakdown, and line items via Gemini Vision...
                 </p>
             </div>
         </div>
 
         {{-- Header --}}
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <a href="{{ route('dashboard') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">&larr; Back to Dashboard</a>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">AI Receipt Scanner</h1>
-                <p class="mt-1 text-sm text-slate-600">Upload a receipt photo or try one of our sample receipts to inspect structured extraction in real time.</p>
+                <a href="{{ route('dashboard') }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">&larr; Back to Expenses</a>
+                <h1 class="mt-1.5 text-xl font-semibold tracking-tight text-slate-900">Scan Receipt</h1>
+                <p class="mt-1 text-sm text-slate-500">Upload a receipt image or run one of the sample receipts below.</p>
             </div>
 
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border {{ $hasGeminiKey ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }}">
-                <span class="w-2 h-2 rounded-full {{ $hasGeminiKey ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                {{ $hasGeminiKey ? 'Gemini 2.5 Flash Live' : 'Demo Preview Ready (Add GEMINI_API_KEY for custom uploads)' }}
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-600 self-start sm:self-auto">
+                <span class="w-1.5 h-1.5 rounded-full {{ $hasGeminiKey ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                {{ $hasGeminiKey ? 'Gemini 2.5 Flash Active' : 'Sample Preview Mode' }}
             </div>
         </div>
 
         @if ($errors->any())
-            <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
-                <p class="font-semibold mb-1">Could not process receipt:</p>
-                <ul class="list-disc list-inside space-y-0.5 text-xs">
+            <div class="rounded-lg bg-red-50/60 border border-red-200 p-4 text-xs text-red-700">
+                <p class="font-semibold mb-1">Unable to process receipt</p>
+                <ul class="list-disc list-inside space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -45,19 +45,19 @@
             </div>
         @endif
 
-        {{-- Drag & Drop Upload Card --}}
+        {{-- Drag & Drop Upload Surface --}}
         <form method="POST"
               action="{{ route('receipts.scan') }}"
               enctype="multipart/form-data"
               @submit="submitting = true"
-              class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+              class="bg-white rounded-xl border border-slate-200 p-6">
             @csrf
 
             <div @dragover.prevent="dragging = true"
                  @dragleave.prevent="dragging = false"
                  @drop.prevent="handleDrop($event)"
-                 :class="dragging ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-300 bg-slate-50/60 hover:border-indigo-400'"
-                 class="relative rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition">
+                 :class="dragging ? 'border-indigo-600 bg-slate-50' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'"
+                 class="relative rounded-lg border border-dashed p-8 sm:p-10 text-center transition">
 
                 <input type="file"
                        x-ref="fileInput"
@@ -67,43 +67,41 @@
                        class="hidden">
 
                 {{-- Empty State --}}
-                <div x-show="!previewUrl" class="space-y-4">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center">
-                        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <div x-show="!previewUrl" class="space-y-3">
+                    <div class="w-10 h-10 mx-auto rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                         </svg>
                     </div>
                     <div>
-                        <p class="text-base font-semibold text-slate-900">Drag &amp; drop your receipt image here</p>
-                        <p class="text-sm text-slate-500 mt-1">Supports JPG, PNG, and WEBP files up to 10 MB</p>
+                        <p class="text-sm font-medium text-slate-900">Drop receipt image here, or browse</p>
+                        <p class="text-xs text-slate-500 mt-1">JPG, PNG, or WEBP up to 10 MB</p>
                     </div>
-                    <div>
+                    <div class="pt-1">
                         <button type="button"
                                 @click="$refs.fileInput.click()"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold shadow-xs transition cursor-pointer">
-                            Browse Files
+                                class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-medium transition cursor-pointer">
+                            Choose file
                         </button>
                     </div>
                 </div>
 
                 {{-- Selected File Preview --}}
                 <div x-show="previewUrl" x-cloak class="flex flex-col sm:flex-row items-center justify-center gap-6">
-                    <img :src="previewUrl" alt="Receipt preview" class="w-36 h-44 object-cover rounded-xl border border-slate-200 shadow-sm bg-white">
+                    <img :src="previewUrl" alt="Receipt preview" class="w-28 h-36 object-cover rounded-lg border border-slate-200 bg-white">
                     <div class="text-left space-y-2 max-w-xs">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Ready for AI Scan</span>
-                        <p class="text-sm font-bold text-slate-900 break-all" x-text="fileName"></p>
-                        <p class="text-xs text-slate-500" x-text="fileSizeLabel"></p>
+                        <p class="text-xs font-medium text-emerald-700">Ready to extract</p>
+                        <p class="text-sm font-medium text-slate-900 break-all" x-text="fileName"></p>
+                        <p class="text-xs text-slate-500 tabular-nums" x-text="fileSizeLabel"></p>
                         <div class="pt-2 flex items-center gap-3">
                             <button type="submit"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                                Extract with AI
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer">
+                                Extract fields
+                                <span aria-hidden="true">&rarr;</span>
                             </button>
                             <button type="button"
                                     @click="clearFile()"
-                                    class="text-xs font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">
+                                    class="text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer">
                                 Remove
                             </button>
                         </div>
@@ -112,42 +110,40 @@
             </div>
         </form>
 
-        {{-- 3 Try Sample Receipt Buttons --}}
-        <div class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Try a Sample Receipt</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">No receipt on hand? Click any realistic receipt below to test the full AI extraction &amp; review pipeline.</p>
-                </div>
+        {{-- 3 Sample Receipts --}}
+        <div class="space-y-3">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Sample Receipts</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Test structured extraction and line-item verification immediately with a pre-rendered receipt.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 @foreach ($samples as $sample)
                     <form method="POST"
                           action="{{ route('receipts.scan') }}"
                           @submit="submitting = true"
-                          class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-indigo-400 hover:shadow-md transition flex flex-col justify-between group">
+                          class="bg-white rounded-xl border border-slate-200 p-4 hover:border-slate-300 transition flex flex-col justify-between">
                         @csrf
                         <input type="hidden" name="sample_key" value="{{ $sample['key'] }}">
 
-                        <div class="rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden mb-4 h-48 flex items-center justify-center p-2">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200/80 overflow-hidden mb-3.5 h-44 flex items-center justify-center p-2">
                             <img src="{{ asset($sample['path']) }}"
                                  alt="{{ $sample['label'] }}"
-                                 class="max-h-full w-auto object-contain rounded shadow-xs group-hover:scale-[1.03] transition">
+                                 class="max-h-full w-auto object-contain rounded">
                         </div>
 
                         <div class="space-y-3">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $sample['badge_color'] }}"></span>
-                                    <h3 class="text-sm font-bold text-slate-900">{{ $sample['label'] }}</h3>
+                                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $sample['badge_color'] }}"></span>
+                                    <h3 class="text-sm font-medium text-slate-900">{{ $sample['label'] }}</h3>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-1">{{ $sample['subtitle'] }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5 tabular-nums">{{ $sample['subtitle'] }}</p>
                             </div>
 
                             <button type="submit"
-                                    class="w-full py-2 px-3 rounded-lg bg-slate-900 group-hover:bg-indigo-600 text-white text-xs font-semibold transition cursor-pointer">
-                                Try Sample Receipt &rarr;
+                                    class="w-full py-1.5 px-3 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-medium transition cursor-pointer">
+                                Try Sample Receipt
                             </button>
                         </div>
                     </form>
