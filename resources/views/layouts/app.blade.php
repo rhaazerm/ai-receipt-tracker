@@ -120,7 +120,7 @@
     <footer class="border-t border-slate-200 bg-white mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>ReceiptLens &mdash; Expense &amp; Receipt Ledger</p>
-            <p>Laravel 12 &middot; Gemini 2.5 Flash &middot; Sanctum REST API</p>
+            <p>Laravel 12 &middot; {{ config('services.gemini.model', 'gemini-3.5-flash-lite') }} &middot; Sanctum REST API</p>
         </div>
     </footer>
 

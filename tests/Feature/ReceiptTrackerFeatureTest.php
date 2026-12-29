@@ -89,7 +89,7 @@ class ReceiptTrackerFeatureTest extends TestCase
 
         config([
             'services.gemini.key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-2.5-flash',
+            'services.gemini.model' => 'gemini-3.5-flash-lite',
         ]);
 
         Http::fake([

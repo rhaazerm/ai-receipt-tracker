@@ -1,12 +1,12 @@
 # ReceiptLens AI — AI Receipt & Expense Tracker Micro-SaaS
 
-**ReceiptLens AI** is a production-grade, standalone Laravel 12 Micro-SaaS application that automates expense tracking using **Google Gemini 2.5 Flash Vision**. Users upload receipt photos (or test built-in realistic sample receipts), review extracted merchants, taxes, categories, and line items in a split-screen editor, analyze spending across interactive dashboards, export audit-ready CSVs, and integrate mobile apps via a protected **Laravel Sanctum REST API V1**.
+**ReceiptLens AI** is a production-grade, standalone Laravel 12 Micro-SaaS application that automates expense tracking using **Google Gemini Vision (`gemini-3.5-flash-lite`)**. Users upload receipt photos (or test built-in realistic sample receipts), review extracted merchants, taxes, categories, and line items in a split-screen editor, analyze spending across interactive dashboards, export audit-ready CSVs, and integrate mobile apps via a protected **Laravel Sanctum REST API V1**.
 
 ---
 
 ## Key Features
 
-- **Gemini 2.5 Flash Vision OCR (`app/Services/ReceiptScannerService.php`):**
+- **Gemini Vision OCR (`app/Services/ReceiptScannerService.php`):**
   - Base64-encodes uploaded receipts (`JPG`, `PNG`, `WEBP`) and sends structured JSON-schema prompts to the Gemini Vision API via Laravel's `Http` facade.
   - Extracts `merchant_name`, `transaction_date` (`YYYY-MM-DD`), `currency`, `subtotal`, `tax_amount`, `total_amount`, `suggested_category`, and itemized `items[]`.
   - Clean exception handling (`ReceiptScanException`), defensive JSON parsing, and automatic category resolution.
@@ -33,7 +33,7 @@
 | Layer | Technology |
 | :--- | :--- |
 | **Backend** | Laravel 12 (PHP 8.2 / 8.3+), MySQL 8 |
-| **AI Vision Engine** | Google Gemini API (`gemini-2.5-flash`) via Laravel `Http` facade |
+| **AI Vision Engine** | Google Gemini API (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`) via Laravel `Http` facade |
 | **Frontend** | Blade, Tailwind CSS v4, Alpine.js, Chart.js, Vite 6 |
 | **Authentication & API** | Session Auth + One-Click Demo Login, Laravel Sanctum V1 REST API |
 | **Testing** | PHPUnit 11 (SQLite in-memory feature tests with `Http::fake()`) |
@@ -52,7 +52,7 @@
                                     ┌──────────────────────────────────────┐
                                     │  App\Services\ReceiptScannerService  │
                                     │  • Base64 encodes image              │
-                                    │  • Calls Gemini 2.5 Flash Vision API │
+                                    │  • Calls Gemini Vision API           │
                                     │  • Parses & normalizes strict JSON   │
                                     └──────────────────┬───────────────────┘
                                                        │
@@ -115,7 +115,7 @@
    DB_PASSWORD=
 
    GEMINI_API_KEY=your_google_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
 
 4. **Create the MySQL database (`db_ai_receipt_tracker`), run migrations, seed demo data, and link storage:**
@@ -141,7 +141,7 @@ On the `/login` page, click the **"One-Click Demo Login"** button to sign in imm
 - **Email:** `demo@receiptlens.ai`
 - **Password:** `password`
 
-> **Tip:** If you haven't added a `GEMINI_API_KEY` yet, you can still click any of the **3 "Try Sample Receipt"** buttons on `/receipts/scan` to experience the complete AI Review & Confirm workflow in transparent Demo Preview mode. Once `GEMINI_API_KEY` is set in `.env`, both custom uploads and sample receipts call the live **Gemini 2.5 Flash Vision API**.
+> **Tip:** If you haven't added a `GEMINI_API_KEY` yet, you can still click any of the **3 "Try Sample Receipt"** buttons on `/receipts/scan` to experience the complete AI Review & Confirm workflow in transparent Demo Preview mode. Once `GEMINI_API_KEY` is set in `.env`, both custom uploads and sample receipts call the live **Gemini Vision API** (`gemini-3.5-flash-lite`).
 
 ---
 

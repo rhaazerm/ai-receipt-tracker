@@ -30,7 +30,7 @@
 
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-600 self-start sm:self-auto">
                 <span class="w-1.5 h-1.5 rounded-full {{ $hasGeminiKey ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                {{ $hasGeminiKey ? 'Gemini 2.5 Flash Active' : 'Sample Preview Mode' }}
+                {{ $hasGeminiKey ? config('services.gemini.model', 'gemini-3.5-flash-lite').' Active' : 'Sample Preview Mode' }}
             </div>
         </div>
 

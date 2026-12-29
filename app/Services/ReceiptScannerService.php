@@ -77,7 +77,7 @@ class ReceiptScannerService
             'raw_response' => [
                 'mode' => 'demo_fallback',
                 'sample_key' => $sampleKey,
-                'note' => 'Set GEMINI_API_KEY in .env to run live Gemini 2.5 Flash Vision extraction.',
+                'note' => 'Set GEMINI_API_KEY in .env to run live Gemini Vision extraction.',
                 'parsed' => $normalized,
             ],
             'mode' => 'demo_fallback',
@@ -114,7 +114,8 @@ class ReceiptScannerService
             : Category::whereNull('user_id')->pluck('name')->all();
 
         $prompt = $this->buildPrompt($categories);
-        $model = (string) config('services.gemini.model', 'gemini-2.5-flash');
+        $rawModel = trim((string) config('services.gemini.model', 'gemini-3.5-flash-lite'));
+        $model = str_starts_with($rawModel, 'models/') ? substr($rawModel, 7) : $rawModel;
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
         $endpoint = "{$baseUrl}/models/{$model}:generateContent";
 
